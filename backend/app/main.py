@@ -7,12 +7,18 @@ app = FastAPI()
 def home():
     return {"message": "Welcome to SmartML Backend"}
 
-@app.post("/upload")
-async def upload_dataset(file: UploadFile = File(...)):
+@app.post("/column-analysis")
+async def column_analysis(file: UploadFile = File(...)):
     df = pd.read_csv(file.file)
 
-    return {
-        "rows": len(df),
-        "columns": len(df.columns),
-        "column_names": list(df.columns)
-    }
+    analysis = []
+
+    for col in df.columns:
+        analysis.append({
+            "column": col,
+            "datatype": str(df[col].dtype),
+            "missing_values": int(df[col].isnull().sum()),
+            "unique_values": int(df[col].nunique())
+        })
+
+    return analysis
